@@ -14,9 +14,10 @@ int main()
 	vector3D v{ 0,7.546,0 };
 
 	cout << std::setprecision(12);
+	
+	double v2 = v.dot_prod(v);
+	double eps = 0.5 * v2 - (Constants::MU) / r.norm();
 
-	const double mu = 398600.4418;
-	double eps = 0.5 * std::pow(v.norm(), 2) - (mu) / r.norm();
 	vector3D h = r.cross_prod(v);
 
 	cout << "Specific mechanical energy = " << eps << endl;
@@ -32,8 +33,12 @@ int main()
 		time_counter += deltaT;
 	}
 	cout << "-----" << endl;
-	double eps_fin = 0.5 * std::pow(s_loop.x2.norm(), 2) - (mu) / s_loop.x1.norm();
+
+	double v_fin = s_loop.x2.dot_prod(s_loop.x2);
+	double r_fin = s_loop.x1.norm();
+	double eps_fin = 0.5 * (v_fin) - (Constants::MU) / r_fin;
 	vector3D h_fin = s_loop.x1.cross_prod(s_loop.x2);
+
 	cout << "Specific mechanical energy = " << eps_fin << endl;
 	cout << "Angular momentum = " << h_fin.norm() << endl;
 

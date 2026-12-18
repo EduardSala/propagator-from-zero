@@ -1,6 +1,5 @@
 #include <cmath>
 #include "vectors-prop.hpp"
-#include "propagator.hpp"
 
 vector3D::vector3D(double x_val, double y_val, double z_val)
 	: x{ x_val }, y{ y_val }, z{z_val} {}

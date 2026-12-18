@@ -13,8 +13,8 @@ state state::operator*(double scalar) const {
 	return state{ x1 * scalar , x2 * scalar};
 }
 
-state derivative(const state& s) {
-	return state{ s.x2, total_acc(s.x1)};
+state derivative(const state& s, bool include_j2) {
+	return state{ s.x2, two_body_acc(s.x1, include_j2)};
 }
 
 state operator*(double scalar, const state& s) {
@@ -26,26 +26,44 @@ vector3D two_body_acc(const vector3D& r) {
 }
 
 vector3D j2_acc(const vector3D& r) {
-	double const_a = (-3 / 2) * (Constants::J2) * (Constants::MU) * (Constants::RAD_EARTH * Constants::RAD_EARTH);
-	double r5 = std::pow(r.norm(), 5);
-	double z2_r2 = (r.z * r.z) / (r.norm() * r.norm());
 	
-	double x = (const_a / r5) * (1 - 5 * z2_r2);
-	double y = (const_a / r5) * (1 - 5 * z2_r2);
-	double z = (const_a / r5) * (3 - 5 * z2_r2);
+	double r_norm = r.norm();
+	double r2 = r_norm * r_norm;
+	double r5 = r2 * r2 * r_norm;
+	double z2_r2 = (r.z * r.z) / r2;
+
+	double const_a = -1.5 * (Constants::J2) * (Constants::MU) * (Constants::RAD_EARTH * Constants::RAD_EARTH);
+
+	double x = const_a * r.x * (1.0 - 5.0 * z2_r2);
+	double y = const_a * r.y * (1.0 - 5.0 * z2_r2);
+	double z = const_a * r.z * (3.0 - 5.0 * z2_r2);
 
 	return vector3D{x,y,z};
 }
 
-vector3D total_acc(const vector3D& r) {
-	return two_body_acc(r) + j2_acc(r);
+vector3D total_acc(const vector3D& r, bool include_j2) {
+	vector3D a = two_body_acc(r);
+
+	if (include_j2) {
+		a = a + j2_acc(r);
+	}
+
+	return a;
 }
 
-state rk4_step(const state& s, double dt) {
-	state k1 = derivative(s);
-	state k2 = derivative(s + k1 * (0.5 * dt));
-	state k3 = derivative(s + k2 * (0.5 * dt));
-	state k4 = derivative(s + k3 * dt);
+state rk4_step(const state& s, double dt, bool include_j2) {
+	state k1 = derivative(s, include_j2);
+	state k2 = derivative(s + k1 * (0.5 * dt), include_j2);
+	state k3 = derivative(s + k2 * (0.5 * dt), include_j2);
+	state k4 = derivative(s + k3 * dt, include_j2);
 	return (s + (k1 + 2.0 * k2 + 2.0 * k3 + k4) * (dt / 6.0));
+}
+
+vector3D ang_moment(const state& s) {
+	return (s.x1.cross_prod(s.x2));
+}
+
+double tot_specific_energy(const state& s, bool include_j2) {
+
 }
 

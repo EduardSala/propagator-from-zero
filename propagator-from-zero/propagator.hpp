@@ -20,8 +20,9 @@ struct state {
 
 
 state operator*(double scalar, const state& s);
-state derivative(const state& s);
+state derivative(const state& s, bool include_j2 = true);
 vector3D two_body_acc(const vector3D& r);
 vector3D j2_acc(const vector3D& r);
-vector3D total_acc(const vector3D& r);
-state rk4_step(const state& s, double dt);
+vector3D total_acc(const vector3D& r,bool include_j2 = true);
+state rk4_step(const state& s, double dt, bool include_j2 = true);
+vector3D ang_moment(const state& s);
